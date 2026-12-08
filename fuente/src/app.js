@@ -5,9 +5,9 @@
   const S = { w: new Map(), bw: new Map(), me: new Map(), ph: new Map(), cx: new Map(), rt: new Map(), prof: null, ai: null };
   const V = { tab: 'inicio', cmp: '1m', vol: 'sem', evo: 'global', fz: { q: '', f: 'todos', sort: 'reciente' }, mus: 'rango', listN: 30, ph: null, sum: 'mes' };
   let M = null, canWrite = true;
-  const TABS = ['inicio', 'entrenos', 'entrenar', 'fuerza', 'musculos', 'perfil', 'cuerpo', 'logros', 'datos', 'material'];
+  const TABS = ['inicio', 'entrenos', 'entrenar', 'fuerza', 'musculos', 'perfil', 'cuerpo', 'logros', 'datos', 'material', 'dieta', 'amigos'];
   // pestaña inferior que se ilumina en cada sección
-  const TABOF = { inicio: 'inicio', entrenos: 'entrenos', entrenar: 'entrenar', fuerza: 'fuerza', musculos: 'fuerza', perfil: 'perfil', cuerpo: 'perfil', logros: 'perfil', datos: 'perfil', material: 'perfil' };
+  const TABOF = { inicio: 'inicio', entrenos: 'entrenar', entrenar: 'entrenar', fuerza: 'fuerza', musculos: 'fuerza', perfil: 'perfil', cuerpo: 'perfil', logros: 'perfil', datos: 'perfil', material: 'perfil', dieta: 'dieta', amigos: 'amigos' };
   const $ = (s, r = document) => r.querySelector(s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const MN = id => G.MUSCLE_NAME[id] || id;
@@ -34,6 +34,7 @@
     S.prof = Store.profile(); S.ai = Store.meta('ai') || null;
   }
   function boot() {
+    const bm = $('#brandMark'); if (bm && window.BRAND) bm.innerHTML = BRAND.mark(30);
     Store.load(); syncFromStore();
     Store.onChange(() => { syncFromStore(); schedule(); });
     window.addEventListener('hashchange', route);
@@ -55,9 +56,12 @@
 
   /* ================= rutas y render ================= */
   function route() {
-    const h = location.hash.replace('#', '');
+    let h = location.hash.replace('#', '');
+    const am = /^amigo=([A-Za-z0-9]{4,10})$/.exec(h);
+    if (am) { socInvite(am[1]); h = 'amigos'; try { history.replaceState(null, '', '#amigos'); } catch (e) { } }
     V.tab = TABS.includes(h) ? h : 'inicio';
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === TABOF[V.tab]));
+    const me = $('#btnMe'); if (me) me.classList.toggle('on', TABOF[V.tab] === 'perfil');
     window.scrollTo(0, 0);
     render();
   }
@@ -68,7 +72,7 @@
     main.querySelectorAll('input[id],select[id],textarea[id]').forEach(i => { if (i.type !== 'file') keep[i.id] = i.value; });
     let html;
     const onb = !S.prof || !S.prof.nombre;
-    document.body.classList.toggle('onb', onb);
+    document.body.classList.toggle('onb', onb || (!!M && dietOnbOn()));
     document.body.classList.toggle('live', !!Store.meta('live'));
     if (!M) html = `<h1 class="vt">Cargando…</h1>`;
     else if (onb) html = vOnboarding();
@@ -79,10 +83,12 @@
     main.innerHTML = html;
     for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el && el.type !== 'file' && !el.dataset.fresh) el.value = v; }
     if (focus) { const el = document.getElementById(focus); if (el) { el.focus(); if (el.setSelectionRange && el.type === 'search') { const n = el.value.length; el.setSelectionRange(n, n); } } }
-    mountCharts(main); pruneCharts(); hydratePhotos(main); if (onb) obMount(main);
+    mountCharts(main); pruneCharts(); hydratePhotos(main); if (onb) obMount(main); else if (V.tab === 'dieta') dietMount(main);
+    const me = $('#btnMe'); if (me) me.textContent = ((S.prof && S.prof.nombre) || '?').trim().charAt(0).toUpperCase();
+    if (!onb && M) socSchedule();
     const g = M && M.global; const rs = document.documentElement.style;
     if (g) { const [l, b] = U.metal(g.r); rs.setProperty('--rk', b); rs.setProperty('--rkl', l); rs.setProperty('--rkg', U.alpha(b, .2)); }
-    else { rs.setProperty('--rk', '#ff4d3d'); rs.setProperty('--rkl', '#ffb3a8'); rs.setProperty('--rkg', 'rgba(255,77,61,.14)'); }
+    else { rs.setProperty('--rk', '#7c5cff'); rs.setProperty('--rkl', '#c4b5fd'); rs.setProperty('--rkg', 'rgba(124,92,255,.14)'); }
   }
 
   /* ================= piezas comunes ================= */
@@ -133,14 +139,14 @@
     return `Lo normal con ${months(M.monthsTraining)} entrenando ronda ${nf(e, 0)} pts (${esc(er.label)}): ${verdict}.`;
   }
 
-  const rcCta = () => `<button class="card rccta" data-act="rcalc"><span class="rcci">${medal(G.rankAt(4), 46)}</span><span class="grow"><b>¿Qué rango tendrías?</b><span class="note">Calcúlalo con un levantamiento, sin registrar el entreno</span></span><span class="chev">›</span></button>`;
+  const rcCta = () => `<button class="card rccta" data-act="rcalc"><span class="rcci">${[1, 4, 7].map((t, i) => medal(G.rankAt(t), [30, 44, 30][i])).join('')}</span><span class="grow"><b>Calcula tu rango</b><span class="note">Tu peso, el ejercicio y lo que levantas: tu escudo al momento</span></span><span class="rcgo2">Calcular</span></button>`;
   const rkSwitch = cur => `<div class="seg rks">${[['fuerza', 'Ejercicios'], ['musculos', 'Músculos']].map(([v, l]) => `<button class="${v === cur ? 'on' : ''}" data-act="go" data-go="${v}" aria-selected="${v === cur}">${l}</button>`).join('')}</div>`;
 
   /* ================= INICIO ================= */
   function emptyStart() {
     return `<p class="eyebrow cap">Hola, ${esc(S.prof.nombre)} · ${esc(dlong(M.today))}</p><h1 class="vt">Empieza a medir tu progreso</h1>
 ${installCard()}
-<section class="card hero"><div class="hmed">${medal(null, 150)}</div><div class="hl">Rango global</div><div class="rk" style="--rkl:#9ca1ad;--rk:#646a77">Sin rango</div>
+<section class="card hero"><div class="hmed">${medal(null, 150)}</div><div class="hl">Rango global</div><div class="rk" style="--rkl:#98a0b9;--rk:#5d6683">Sin rango</div>
 <p class="mute" style="max-width:330px;margin:8px auto 4px">Entrena con la app, pega el texto de un entreno o calcula tu rango con un levantamiento: verás al momento tu rango, tus récords y tu progreso.</p>
 <div class="btns cen"><button class="btn pri" data-act="lempty">Empezar a entrenar</button><button class="btn" data-act="rcalc">¿Qué rango tengo?</button><button class="btn" data-act="paste">Pegar entreno</button></div></section>
 ${liveGet() ? liveBanner(liveGet()) : ''}${todayCard()}
@@ -238,7 +244,7 @@ ${ch.map(c => `<div class="chal ${c.done ? 'done' : ''}"><div class="ct"><span>$
     const pos = Math.min(r || 0, 2) / 2 * 100;
     return `<div class="card"><h2>Carga de entrenamiento<small>aguda : crónica</small></h2>
 <div class="acw"><div class="num" style="font-size:40px;line-height:1;color:${zl[1]}">${nf(r, 2)}</div><div><b style="color:${zl[1]}">${zl[0]}</b><div class="note">${ton(a.acute)} en 7 días frente a una media de ${ton(a.chronic)} por semana en las últimas 4</div></div></div>
-<div class="gauge"><i style="width:40%;background:linear-gradient(90deg,#1d3566,#4f8dff)"></i><i style="width:25%;background:linear-gradient(90deg,#2fbf6f,#47d98a)"></i><i style="width:10%;background:#f5c542"></i><i style="width:25%;background:linear-gradient(90deg,#ff7a3d,#ff4d3d)"></i><b style="left:${pos}%"></b></div>
+<div class="gauge"><i style="width:40%;background:linear-gradient(90deg,#1d3566,#4f8dff)"></i><i style="width:25%;background:linear-gradient(90deg,#2fbf6f,#47d98a)"></i><i style="width:10%;background:#f5c542"></i><i style="width:25%;background:linear-gradient(90deg,#ff8a6b,#ff5d73)"></i><b style="left:${pos}%"></b></div>
 <div class="gl"><span>0</span><span style="left:40%">0,8</span><span style="left:65%">1,3</span><span style="left:75%">1,5</span><span style="left:100%">2</span></div>
 <p>${zl[2]}</p>
 ${a.deload ? `<div class="banner" style="margin-top:8px"><b>Toca descarga pronto.</b> Llevas ${a.weeksInRow} semanas seguidas entrenando${a.stalled >= 2 ? ` y ${a.stalled} ejercicios estancados` : ''}. Una semana con la mitad de series y algo menos de peso suele ayudar a seguir progresando.</div>` : `<p class="note">${a.weeksInRow} semanas seguidas entrenando. Sin señales claras de necesitar descarga.</p>`}
@@ -246,8 +252,8 @@ ${a.deload ? `<div class="banner" style="margin-top:8px"><b>Toca descarga pronto
   }
   function volCard() {
     const isW = V.vol === 'sem';
-    const bars = isW ? M.weekly.map((w, i) => ({ label: (() => { const d = G.parseDay(w.start); return d.getDate() + '/' + (d.getMonth() + 1); })(), v: w.vol, hint: 'Semana del ' + dshort(w.start), color: '#ff4d3d', dim: i !== M.weekly.length - 1 }))
-      : M.monthly.map((m, i) => ({ label: G.parseDay(m.start).toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''), v: m.vol, hint: G.parseDay(m.start).toLocaleDateString('es-ES', { month: 'long' }), color: '#ff4d3d', dim: i !== M.monthly.length - 1 }));
+    const bars = isW ? M.weekly.map((w, i) => ({ label: (() => { const d = G.parseDay(w.start); return d.getDate() + '/' + (d.getMonth() + 1); })(), v: w.vol, hint: 'Semana del ' + dshort(w.start), color: '#7c5cff', dim: i !== M.weekly.length - 1 }))
+      : M.monthly.map((m, i) => ({ label: G.parseDay(m.start).toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''), v: m.vol, hint: G.parseDay(m.start).toLocaleDateString('es-ES', { month: 'long' }), color: '#7c5cff', dim: i !== M.monthly.length - 1 }));
     const arr = isW ? M.weekly : M.monthly; const cur = arr[arr.length - 1], prev = arr[arr.length - 2];
     return `<div class="card"><h2>Volumen</h2>${seg('vol', [['sem', 'Semanal'], ['mes', 'Mensual']], V.vol)}
 <p class="note">${isW ? 'Esta semana (lun–dom)' : 'Este mes'}: <b class="num" style="font-size:17px;color:var(--ink)">${ton(cur.vol)}</b> · ${cur.n} entrenos · ${cur.sets} series${prev ? ` · ${isW ? 'semana' : 'mes'} anterior ${ton(prev.vol)}` : ''}</p>
@@ -256,8 +262,8 @@ ${chart({ type: 'bar', bars, yFmt: v => v >= 1000 ? nf(v / 1000, 0) + 't' : nf(v
   function evoCard() {
     let ser, yf, note = '';
     if (V.evo === 'dots') { ser = [{ color: '#f5c542', pts: M.evo.filter(s => s.dots).map(s => ({ x: s.day, y: s.dots })), area: true }]; yf = v => nf(v, 0); note = M.snapNow.dotsFull ? 'DOTS con la suma de tus 1RM estimados de sentadilla, banca y peso muerto.' : 'DOTS parcial: falta algún básico, así que el número aún no es comparable con un total completo.'; }
-    else if (V.evo === 'peso') { ser = [{ name: 'Peso', color: '#646a77', pts: M.bws.map(b => ({ x: b.fecha, y: b.kg })), line: false }, { name: 'Media 7 d', color: '#4f8dff', pts: M.bws.map(b => ({ x: b.fecha, y: b.avg7 })), area: true }]; yf = v => nf(v, 1); }
-    else { ser = [{ color: M.global ? M.global.color : '#ff4d3d', pts: M.evo.filter(s => s.global != null).map(s => ({ x: s.day, y: s.global })), area: true }]; yf = v => nf(v, 0); note = 'Puntuación global semana a semana (0–1000).'; }
+    else if (V.evo === 'peso') { ser = [{ name: 'Peso', color: '#5d6683', pts: M.bws.map(b => ({ x: b.fecha, y: b.kg })), line: false }, { name: 'Media 7 d', color: '#4f8dff', pts: M.bws.map(b => ({ x: b.fecha, y: b.avg7 })), area: true }]; yf = v => nf(v, 1); }
+    else { ser = [{ color: M.global ? M.global.color : '#7c5cff', pts: M.evo.filter(s => s.global != null).map(s => ({ x: s.day, y: s.global })), area: true }]; yf = v => nf(v, 0); note = 'Puntuación global semana a semana (0–1000).'; }
     return `<div class="card"><h2>Evolución</h2>${seg('evo', [['global', 'Rango global'], ['dots', 'DOTS'], ['peso', 'Peso corporal']], V.evo)}
 ${chart({ type: 'line', series: ser, yFmt: yf, label: 'Evolución' }, 200)}<p class="note">${note}</p></div>`;
   }
@@ -390,8 +396,8 @@ ${rk ? `<div class="xrk" style="color:${rk.color}">${esc(rk.label)} <span class=
       const reco = st.reco ? `<div class="card"><h2>Próxima sesión<small>doble progresión</small></h2><p style="font-size:17px;margin:0">${esc(st.reco.txt)}</p><p class="note">La última vez: ${esc(dfmt(st.reco.base.day))}, ${st.reco.base.sets} series efectivas.</p></div>` : '';
       const pts = st.sessions.filter(s => s.e1 > 0);
       const ch = pts.length ? `<div class="card"><h2>1RM estimado<small>${pts.length} sesiones</small></h2>
-${chart({ type: 'line', label: '1RM estimado', yFmt: v => nf(v, 0), series: [{ name: '1RM est.', color: rk ? rk.color : '#ff4d3d', pts: pts.map(s => ({ x: s.day, y: s.e1 })), area: true }, { name: en.kind === 'w' ? 'Peso máx.' : 'Carga máx.', color: '#646a77', dash: true, pts: st.sessions.filter(s => s.top > 0).map(s => ({ x: s.day, y: s.top })) }], refs: [] }, 220)}
-<p class="note"><span style="color:${rk ? rk.color : '#ff4d3d'}">━</span> 1RM estimado por sesión · <span class="mute">┅</span> ${en.kind === 'w' ? 'peso más alto movido' : 'carga total más alta'}. Toca la gráfica para ver valores.</p></div>` : '';
+${chart({ type: 'line', label: '1RM estimado', yFmt: v => nf(v, 0), series: [{ name: '1RM est.', color: rk ? rk.color : '#7c5cff', pts: pts.map(s => ({ x: s.day, y: s.e1 })), area: true }, { name: en.kind === 'w' ? 'Peso máx.' : 'Carga máx.', color: '#5d6683', dash: true, pts: st.sessions.filter(s => s.top > 0).map(s => ({ x: s.day, y: s.top })) }], refs: [] }, 220)}
+<p class="note"><span style="color:${rk ? rk.color : '#7c5cff'}">━</span> 1RM estimado por sesión · <span class="mute">┅</span> ${en.kind === 'w' ? 'peso más alto movido' : 'carga total más alta'}. Toca la gráfica para ver valores.</p></div>` : '';
       const ks = `<div class="kpis">
 ${kpi(b ? kg(b.e1) : '—', 'Mejor 1RM estimado', b ? `<span class="mute">${esc(dshort(b.day))}${b.r > 10 ? ' · <span class="warn">menos fiable (+10 reps)</span>' : ''}</span>` : '')}
 ${kpi(b ? `${en.kind === 'w' ? nf(b.w, 2) : kindW(en, b)} × ${b.r}` : '—', 'Mejor serie', b ? `<span class="mute">${esc(dshort(b.day))}</span>` : '')}
@@ -418,13 +424,13 @@ ${kpi(esc(ago(st.lastDay, M.today)), 'Última vez', `<span class="mute">${esc(ds
     if (V.mus === 'rango') return m.rank ? m.rank.color : '#262a33';
     if (V.mus === 'recup') { const r = M.recovery && M.recovery[m.id]; return r ? recColor(r) : '#262a33'; }
     const [lo, hi] = m.target; const v = m.sets7;
-    return v <= 0 ? '#262a33' : v < lo / 2 ? '#4a3a12' : v < lo ? '#c9951c' : v <= hi ? '#2fbf6f' : '#ff4d3d';
+    return v <= 0 ? '#262a33' : v < lo / 2 ? '#4a3a12' : v < lo ? '#c9951c' : v <= hi ? '#2fbf6f' : '#7c5cff';
   }
   function vMusculos() {
     if (!M.ws.length) return emptyStart();
     const ms = Object.values(M.muscles); const colors = {}; for (const m of ms) colors[m.id] = musColor(m);
-    const legend = V.mus === 'recup' ? `<div class="lg"><span><i style="background:#ff4d3d"></i>Cansado</span><span><i style="background:#f5c542"></i>Recuperando</span><span><i style="background:#2fbf6f"></i>Listo</span><span><i style="background:#24543a"></i>Sin entrenar 7 días</span></div>` : V.mus === 'rango' ? `<div class="lg">${G.GROUP_NAMES.map((n, i) => `<span><i style="background:${G.GROUP_COLORS[i]}"></i>${esc(G.RANKS[i * 2])}–${esc(G.RANKS[i * 2 + 1])} (${i * 2 + 1}–${i * 2 + 2})</span>`).join('')}<span><i style="background:#262a33"></i>Sin datos</span></div>`
-      : `<div class="lg"><span><i style="background:#262a33"></i>0</span><span><i style="background:#4a3a12"></i>Muy bajo</span><span><i style="background:#c9951c"></i>Bajo</span><span><i style="background:#2fbf6f"></i>En rango</span><span><i style="background:#ff4d3d"></i>Por encima</span></div>`;
+    const legend = V.mus === 'recup' ? `<div class="lg"><span><i style="background:#ff5d73"></i>Cansado</span><span><i style="background:#f5c542"></i>Recuperando</span><span><i style="background:#2fbf6f"></i>Listo</span><span><i style="background:#24543a"></i>Sin entrenar 7 días</span></div>` : V.mus === 'rango' ? `<div class="lg">${G.GROUP_NAMES.map((n, i) => `<span><i style="background:${G.GROUP_COLORS[i]}"></i>${esc(G.RANKS[i * 2])}–${esc(G.RANKS[i * 2 + 1])} (${i * 2 + 1}–${i * 2 + 2})</span>`).join('')}<span><i style="background:#262a33"></i>Sin datos</span></div>`
+      : `<div class="lg"><span><i style="background:#262a33"></i>0</span><span><i style="background:#4a3a12"></i>Muy bajo</span><span><i style="background:#c9951c"></i>Bajo</span><span><i style="background:#2fbf6f"></i>En rango</span><span><i style="background:#7c5cff"></i>Por encima</span></div>`;
     const sw = M.strongest, wk = M.weakest;
     const bals = M.balances.map(b => {
       const tot = b.A + b.B; const pa = tot ? b.A / tot : 0.5;
@@ -438,7 +444,7 @@ ${sw ? `<div class="kpis"><button class="kpi tl" data-act="m" data-m="${sw.id}">
 <div class="card"><h2>Equilibrios<small>series efectivas, 28 días</small></h2>${bals}<p class="note">Las marcas indican la zona equilibrada (orientativa). Superior/inferior y delantera/trasera se comparan por músculo, no en total.</p></div>
 <div class="card"><h2>Series por semana<small>últimos 7 días</small></h2><p class="note" style="margin-top:0">Principal cuenta 1, secundario 0,5. Rangos orientativos para ganar músculo.</p>
 ${ms.map(m => { const [lo, hi] = m.target; const mx = Math.max(hi * 1.3, m.sets7); return `<button class="mus" data-act="m" data-m="${m.id}"><div class="ct"><b>${esc(m.name)}</b>${m.rank ? `<span style="color:${m.rank.color};font-weight:600;font-size:13px">${esc(m.rank.label)}</span>` : '<span class="mute" style="font-size:13px">sin rango</span>'}</div>
-<div class="sb2"><i style="width:${(m.sets7 / mx * 100).toFixed(1)}%;background:${m.sets7 <= 0 ? '#262a33' : m.sets7 < lo ? '#c9951c' : m.sets7 <= hi ? '#2fbf6f' : '#ff4d3d'}"></i><span style="left:${(lo / mx * 100).toFixed(1)}%;width:${((hi - lo) / mx * 100).toFixed(1)}%"></span></div>
+<div class="sb2"><i style="width:${(m.sets7 / mx * 100).toFixed(1)}%;background:${m.sets7 <= 0 ? '#262a33' : m.sets7 < lo ? '#c9951c' : m.sets7 <= hi ? '#2fbf6f' : '#ff5d73'}"></i><span style="left:${(lo / mx * 100).toFixed(1)}%;width:${((hi - lo) / mx * 100).toFixed(1)}%"></span></div>
 <div class="ct note"><span><b class="num" style="color:var(--ink);font-size:15px">${nf(m.sets7, 1)}</b> series (objetivo ${lo}–${hi})</span><span>${nf(m.freq, 1)}×/sem · ${m.since == null ? 'nunca' : esc(ago(m.last, M.today))}</span></div></button>`; }).join('')}</div>`;
   }
   function sheetMuscle(id) {
@@ -448,7 +454,7 @@ ${ms.map(m => { const [lo, hi] = m.target; const mx = Math.max(hi * 1.3, m.sets7
       return `<div class="xhero">${medal(m.rank, 140, { ring: !!m.rank })}<h1 class="vt">${esc(m.name)}</h1>${m.rank ? `<div class="xrk" style="color:${m.rank.color}">${esc(m.rank.label)} <span class="num mute" style="font-size:20px">${nf(m.score, 0)} pts</span></div><p class="rmsg">${esc(RANK_MSG[m.rank.r])}</p>${bar(m.rank.pct, `linear-gradient(90deg,${m.rank.color},${U.metal(m.rank.r)[0]})`)}<div class="note" style="margin-top:6px">${m.rank.nextLabel ? `${nf(Math.ceil(m.rank.toNext), 0)} pts para ${esc(m.rank.nextLabel)}` : ''}</div>` : '<p class="note">Sin rango: no hay ejercicios con estándar donde sea el músculo principal.</p>'}</div>
 ${m.need ? `<div class="card nextc"><div class="nxm">${medal(null, 64)}</div><div class="grow"><div class="l">Siguiente</div><b>${esc(m.rank.nextLabel)}</b><div class="note">El rango de ${esc(m.name.toLowerCase())} es la media de tus 2 mejores ejercicios. Tu ejercicio clave: <b style="color:var(--ink)">${esc(m.need.name)}</b>.</div></div></div>` : ''}
 <div class="kpis">${kpi(nf(m.sets7, 1), 'Series últimos 7 días', `<span class="mute">objetivo ${lo}–${hi}</span>`)}${kpi(nf(m.avg4, 1), 'Media semanal (4 sem.)')}${kpi(nf(m.freq, 1) + '<small>×/sem</small>', 'Frecuencia')}${kpi(m.since == null ? '—' : m.since === 0 ? 'Hoy' : m.since + '<small>días</small>', 'Desde la última vez')}</div>
-<div class="card"><h2>Series por semana</h2>${chart({ type: 'bar', label: 'Series por semana', bars: m.weeks.map((v, i) => ({ v, label: '', hint: 'Semana', color: v < lo ? '#f5c542' : v <= hi ? '#47d98a' : '#ff4d3d', dim: i !== m.weeks.length - 1 })), refs: [{ y: lo }, { y: hi }], yFmt: v => nf(v, 0) }, 160)}<p class="note">Últimas 12 semanas (lun–dom). Líneas: rango orientativo.</p></div>
+<div class="card"><h2>Series por semana</h2>${chart({ type: 'bar', label: 'Series por semana', bars: m.weeks.map((v, i) => ({ v, label: '', hint: 'Semana', color: v < lo ? '#f5c542' : v <= hi ? '#47d98a' : '#ff5d73', dim: i !== m.weeks.length - 1 })), refs: [{ y: lo }, { y: hi }], yFmt: v => nf(v, 0) }, 160)}<p class="note">Últimas 12 semanas (lun–dom). Líneas: rango orientativo.</p></div>
 <div class="card"><h2>Ejercicios</h2>${m.scored.length ? '<p class="note" style="margin-top:0">El rango del músculo es la media de tus 2 mejores ejercicios donde es principal.</p>' : ''}${m.exs.length ? m.exs.map(xRow).join('') : '<p class="empty">Todavía no has entrenado este músculo.</p>'}</div>`;
     }, { after: (sb, Sh) => { const m = M && M.muscles[id]; Sh.el.style.setProperty('--sg', m && m.rank ? U.alpha(U.metal(m.rank.r)[1], .22) : 'rgba(255,255,255,.04)'); } });
   }
@@ -509,10 +515,10 @@ ${sel.length ? `<div class="btns"><button class="btn sm ghost" data-act="phclear
 <p class="note">100 XP por entreno, 3 por serie, 30 por cada ejercicio con récord, 40 por misión diaria (${L.qDone} hasta ahora) y 150 por reto semanal (${L.chDone}).</p></div>
 ${questsCard()}
 <div class="card"><h2>Retos de esta semana</h2>${M.weekChallenges.map(c => `<div class="chal ${c.done ? 'done' : ''}"><div class="ct"><span>${c.done ? '✓ ' : ''}${esc(c.t)}</span><span class="num">${c.unit === 'kg' ? ton(c.prog) + ' / ' + ton(c.goal) : nf(c.prog, 0) + ' / ' + nf(c.goal, 0)}</span></div>${bar(c.prog / c.goal, c.done ? 'var(--ok)' : 'linear-gradient(90deg,#f5c542,#fff0b3)')}</div>`).join('')}<p class="note">Cambian cada lunes.</p></div>
-<div class="card"><h2>Insignias<small>${done} / ${A.length}</small></h2><div class="ach">${[...A].sort((a, b) => (b.done - a.done) || (b.prog / b.goal - a.prog / a.goal)).map(a => `<div class="ac ${a.done ? 'done' : ''}">${badge(a.done)}<div><b>${esc(a.n)}</b><div class="note">${esc(a.d)}</div>${a.done ? '' : bar(a.prog / a.goal, 'linear-gradient(90deg,#646a77,#9ca1ad)') + `<div class="note">${a.unit === 'kg' && a.goal >= 10000 ? ton(a.prog) + ' / ' + ton(a.goal) : nf(a.prog, 0) + ' / ' + nf(a.goal, 0) + (a.unit ? ' ' + a.unit : '')}</div>`}</div></div>`).join('')}</div></div>`;
+<div class="card"><h2>Insignias<small>${done} / ${A.length}</small></h2><div class="ach">${[...A].sort((a, b) => (b.done - a.done) || (b.prog / b.goal - a.prog / a.goal)).map(a => `<div class="ac ${a.done ? 'done' : ''}">${badge(a.done)}<div><b>${esc(a.n)}</b><div class="note">${esc(a.d)}</div>${a.done ? '' : bar(a.prog / a.goal, 'linear-gradient(90deg,#5d6683,#98a0b9)') + `<div class="note">${a.unit === 'kg' && a.goal >= 10000 ? ton(a.prog) + ' / ' + ton(a.goal) : nf(a.prog, 0) + ' / ' + nf(a.goal, 0) + (a.unit ? ' ' + a.unit : '')}</div>`}</div></div>`).join('')}</div></div>`;
   }
 
-  const badge = done => `<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bg${done ? 1 : 0}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${done ? '#fff4bf' : '#3a3f4a'}"/><stop offset=".5" stop-color="${done ? '#f2c94c' : '#262b35'}"/><stop offset="1" stop-color="${done ? '#8a5f08' : '#1a1d24'}"/></linearGradient></defs><polygon points="${U.hexPts(50, 53, 42)}" fill="#07080a" opacity=".6"/><polygon points="${U.hexPts(50, 50, 42)}" fill="url(#bg${done ? 1 : 0})"/>${done ? '<path d="M33 51 L45 63 L68 39" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' : '<circle cx="50" cy="50" r="7" fill="#4a505c"/>'}</svg>`;
+  const badge = done => `<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bg${done ? 1 : 0}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${done ? '#fff4bf' : '#3a3f4a'}"/><stop offset=".5" stop-color="${done ? '#f2c94c' : '#242e48'}"/><stop offset="1" stop-color="${done ? '#8a5f08' : '#1a1d24'}"/></linearGradient></defs><polygon points="${U.hexPts(50, 53, 42)}" fill="#07080a" opacity=".6"/><polygon points="${U.hexPts(50, 50, 42)}" fill="url(#bg${done ? 1 : 0})"/>${done ? '<path d="M33 51 L45 63 L68 39" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' : '<circle cx="50" cy="50" r="7" fill="#4a505c"/>'}</svg>`;
 
   /* ================= DATOS ================= */
   function vDatos() {
@@ -556,7 +562,7 @@ ${unknown.length ? `<div class="card"><h2>Ejercicios sin reconocer<small>${unkno
 <details><summary>Lo normal por tiempo entrenando</summary><p>Definiciones de Strength Level: principiante ~1 mes, novato ~6 meses, intermedio ~2 años, avanzado 5+ años. Interpolo entre ellas según el tiempo desde tu primer entreno.</p></details>
 <p class="note">Fuente de estándares: <a href="https://strengthlevel.com/strength-standards/male/kg" style="color:var(--ink)">strengthlevel.com</a></p>`;
 
-  const VIEWS = { inicio: vInicio, entrenos: vEntrenos, entrenar: vEntrenar, fuerza: vFuerza, musculos: vMusculos, perfil: vPerfil, cuerpo: vCuerpo, logros: vLogros, datos: vDatos, material: vMaterial };
+  const VIEWS = { inicio: vInicio, entrenos: vEntrenos, entrenar: vEntrenar, fuerza: vFuerza, musculos: vMusculos, perfil: vPerfil, cuerpo: vCuerpo, logros: vLogros, datos: vDatos, material: vMaterial, dieta: vDieta, amigos: vAmigos };
 
   /* ================= FORMULARIO DE ENTRENO ================= */
   function catalogNames() {
@@ -1003,7 +1009,9 @@ ${hasProf && j.profile ? '<label class="chk"><input type="checkbox" id="rsProf">
     closeov: a => { const r = a.closest('.rankup'); if (r) r.remove(); },
     ...TRAIN_ACT,
     ...OB_ACT,
-    ...RC_ACT
+    ...RC_ACT,
+    ...DIET_ACT,
+    ...SOC_ACT
   };
   document.addEventListener('click', ev => {
     const t = ev.target.closest('[data-tab]');
@@ -1058,7 +1066,7 @@ ${hasProf && j.profile ? '<label class="chk"><input type="checkbox" id="rsProf">
 <button class="mrow" data-act="add"><span><b>Entrada manual</b><br><span class="note">Escribe ejercicios y series</span></span><span>›</span></button>
 <button class="mrow" data-act="rcalc"><span><b>Calculadora de rango</b><br><span class="note">Qué rango serías con un levantamiento</span></span><span>›</span></button></div>`, { live: false });
   });
-  $('#btnData').addEventListener('click', () => { if (!S.prof || !S.prof.nombre) return; while (sheets.length) closeSheet(); location.hash = '#datos'; });
+  $('#btnMe').addEventListener('click', () => { if (!S.prof || !S.prof.nombre) return; while (sheets.length) closeSheet(); location.hash = '#perfil'; });
   // Funciona sin conexión cuando está publicada (https)
   if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { }); });
   ensureInputs();

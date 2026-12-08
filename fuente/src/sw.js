@@ -1,6 +1,6 @@
 /* Hierro: funciona sin conexión. La página se pide primero a la red (para recibir actualizaciones)
    y, si no hay conexión, se sirve la última copia guardada. Cambia VERSION al publicar cambios grandes. */
-var VERSION = 'hierro-v5';
+var VERSION = 'hierro-v6';
 var FOTOS = 'hierro-fotos-ejercicios';
 var FOTO_HOSTS = ['raw.githubusercontent.com', 'cdn.jsdelivr.net'];
 var CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];

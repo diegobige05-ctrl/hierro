@@ -22,9 +22,9 @@ fonts = ("@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900
 css = leer(S + 'styles.css')
 app = leer(S + 'app.js')
 assert '/*@@TRAIN@@*/' in app
-# train.js, onb.js y calcr.js van DENTRO de app.js para compartir su ámbito
-app = app.replace('/*@@TRAIN@@*/', leer(S + 'train.js') + '\n' + leer(S + 'onb.js') + '\n' + leer(S + 'calcr.js'))
-orden = ['catalog.js', 'equip.js', 'eqart.js', 'figs.js', 'photos.js', 'guides.js', 'plans.js', 'calc.js', 'ui.js', 'store.js', 'paste.js']
+# train, onb, calcr, diet y social van DENTRO de app.js para compartir su ámbito
+app = app.replace('/*@@TRAIN@@*/', '\n'.join(leer(S + f) for f in ['train.js', 'onb.js', 'calcr.js', 'diet.js', 'social.js']))
+orden = ['catalog.js', 'equip.js', 'eqart.js', 'figs.js', 'photos.js', 'guides.js', 'plans.js', 'calc.js', 'brand.js', 'bodyfig.js', 'foods.js', 'ui.js', 'store.js', 'paste.js']
 js = '\n'.join([leer(S + f) for f in orden] + [app])
 assert '</script' not in js.lower(), 'cadena </script en el JS'
 html = leer(S + 'shell.html').replace('{{FONTS}}', fonts).replace('{{CSS}}', css).replace('{{JS}}', js)

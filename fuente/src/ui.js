@@ -167,7 +167,7 @@ ${sweep}${sparks}</g></svg>`;
       }
       if (s.line !== false) o += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2.6}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="4 5" opacity=".8"' : ''}/>`;
       if (s.dots === true || (s.line === false && pts.length < 200)) o += pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${s.r || 2.6}" fill="${s.color}" opacity="${s.line === false ? .55 : 1}"/>`).join('');
-      if (s.end !== false && s.line !== false && !s.dash && pts.length) { const p = pts[pts.length - 1]; o += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8" fill="${s.color}" opacity=".18"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${s.color}" stroke="#0b0c0f" stroke-width="2"/>`; }
+      if (s.end !== false && s.line !== false && !s.dash && pts.length) { const p = pts[pts.length - 1]; o += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8" fill="${s.color}" opacity=".18"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${s.color}" stroke="#0a0d18" stroke-width="2"/>`; }
     });
     if (el._sel != null) {
       const xs = el._sel; let best = null;
@@ -176,10 +176,10 @@ ${sweep}${sparks}</g></svg>`;
         const px = sx(X(best.p)); const xv = X(best.p);
         o += `<line x1="${px}" x2="${px}" y1="${Tp}" y2="${H - B}" stroke="rgba(255,255,255,.3)"/>`;
         const lines = [cfg.xType === 'num' ? String(best.p.x) : new Date(xv).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' })];
-        for (const s of ser) { let q = null; for (const p of s.pts) { const dx = Math.abs(X(p) - xv); if (!q || dx < q.dx) q = { dx, p }; } if (q && q.dx < 864e5 * 4) { lines.push((s.name ? s.name + ': ' : '') + yf(q.p.y)); o += `<circle cx="${sx(X(q.p)).toFixed(1)}" cy="${sy(q.p.y).toFixed(1)}" r="4.5" fill="${s.color}" stroke="#0b0c0f" stroke-width="2"/>`; } }
+        for (const s of ser) { let q = null; for (const p of s.pts) { const dx = Math.abs(X(p) - xv); if (!q || dx < q.dx) q = { dx, p }; } if (q && q.dx < 864e5 * 4) { lines.push((s.name ? s.name + ': ' : '') + yf(q.p.y)); o += `<circle cx="${sx(X(q.p)).toFixed(1)}" cy="${sy(q.p.y).toFixed(1)}" r="4.5" fill="${s.color}" stroke="#0a0d18" stroke-width="2"/>`; } }
         const bw = Math.max(...lines.map(l => l.length)) * 6.8 + 18, bh = lines.length * 17 + 10;
         const bx = Math.min(Math.max(px - bw / 2, L), W - R - bw);
-        o += `<rect x="${bx}" y="${Tp - 4}" width="${bw}" height="${bh}" rx="10" fill="#f3f2ee"/>` + lines.map((l, i) => T(bx + 9, Tp + 13 + i * 17, l, 'start', '#0b0c0f', i ? 700 : 500)).join('');
+        o += `<rect x="${bx}" y="${Tp - 4}" width="${bw}" height="${bh}" rx="10" fill="#eef1fb"/>` + lines.map((l, i) => T(bx + 9, Tp + 13 + i * 17, l, 'start', '#0a0d18', i ? 700 : 500)).join('');
       }
     }
     svg.innerHTML = `<defs>${defs}</defs>` + o;
@@ -188,7 +188,7 @@ ${sweep}${sparks}</g></svg>`;
     const v = cfg.values.filter(x => x != null && isFinite(x)); if (v.length < 2) { svg.innerHTML = ''; return; }
     const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
     const pts = v.map((y, i) => [2 + i / (v.length - 1) * (W - 6), 3 + (1 - (y - lo) / span) * (H - 7)]);
-    const g = ++gid; const d = smooth(pts); const c = cfg.color || '#ff4d3d';
+    const g = ++gid; const d = smooth(pts); const c = cfg.color || '#7c5cff';
     svg.innerHTML = `<defs><linearGradient id="s${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".32"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${pts[pts.length - 1][0]} ${H}L${pts[0][0]} ${H}Z" fill="url(#s${g})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="2.8" fill="${c}"/>`;
   }
   function drawBars(svg, W, H, cfg, yf, sel) {
@@ -207,15 +207,15 @@ ${sweep}${sparks}</g></svg>`;
     const show = hit != null ? hit : n - 1;
     bars.forEach((b, i) => {
       const x = L + slot * i + (slot - bw) / 2, y = sy(b.v), h = Math.max(0, sy(0) - y);
-      const c = b.color || '#ff4d3d';
+      const c = b.color || '#7c5cff';
       defs += `<linearGradient id="b${g}_${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(c, .25, 'w')}"/><stop offset="1" stop-color="${c}" stop-opacity="${b.dim ? .35 : .85}"/></linearGradient>`;
       const r = Math.min(bw / 2, 7, h / 2);
       o += h > 0 ? `<path d="M${x.toFixed(1)} ${(y + h).toFixed(1)}V${(y + r).toFixed(1)}Q${x.toFixed(1)} ${y.toFixed(1)} ${(x + r).toFixed(1)} ${y.toFixed(1)}H${(x + bw - r).toFixed(1)}Q${(x + bw).toFixed(1)} ${y.toFixed(1)} ${(x + bw).toFixed(1)} ${(y + r).toFixed(1)}V${(y + h).toFixed(1)}Z" fill="url(#b${g}_${i})" opacity="${hit == null || hit === i ? 1 : .4}"/>` : '';
       if (i === show && h > 0) o += `<rect x="${(x - 3).toFixed(1)}" y="${(y - 3).toFixed(1)}" width="${(bw + 6).toFixed(1)}" height="${(h + 3).toFixed(1)}" rx="${r + 3}" fill="none" stroke="${c}" stroke-opacity=".35"/>`;
-      if ((n - 1 - i) % every === 0) o += T(x + bw / 2, H - 5, b.label, 'middle', i === show ? '#f3f2ee' : '#7d828e', i === show ? 700 : 500);
+      if ((n - 1 - i) % every === 0) o += T(x + bw / 2, H - 5, b.label, 'middle', i === show ? '#eef1fb' : '#7d828e', i === show ? 700 : 500);
     });
     const b = bars[show];
-    if (b) { const x = L + slot * show + slot / 2; const txt = (b.hint ? b.hint + ' · ' : '') + yf(b.v); const tw = txt.length * 6.6 + 18; const bx = Math.min(Math.max(x - tw / 2, L), W - R - tw); o += `<rect x="${bx}" y="0" width="${tw}" height="21" rx="10.5" fill="#f3f2ee"/>` + T(bx + 9, 14.5, txt, 'start', '#0b0c0f', 700); }
+    if (b) { const x = L + slot * show + slot / 2; const txt = (b.hint ? b.hint + ' · ' : '') + yf(b.v); const tw = txt.length * 6.6 + 18; const bx = Math.min(Math.max(x - tw / 2, L), W - R - tw); o += `<rect x="${bx}" y="0" width="${tw}" height="21" rx="10.5" fill="#eef1fb"/>` + T(bx + 9, 14.5, txt, 'start', '#0a0d18', 700); }
     svg.innerHTML = `<defs>${defs}</defs>` + o;
   }
 
@@ -259,7 +259,7 @@ ${sweep}${sparks}</g></svg>`;
     let o = `<svg viewBox="12 0 96 246" role="img" aria-label="${label}"><circle cx="60" cy="18" r="12.5" fill="#1b1e25"/><path d="${SIL}" fill="#1b1e25"/>`;
     for (const [m, s, mirror] of shapes) {
       const f = colors[m] || '#262a33';
-      const g = `<g data-act="m" data-m="${m}" fill="${f}" stroke="#0b0c0f" stroke-width=".9" style="cursor:pointer">${s}</g>`;
+      const g = `<g data-act="m" data-m="${m}" fill="${f}" stroke="#0a0d18" stroke-width=".9" style="cursor:pointer">${s}</g>`;
       o += g + (mirror ? `<g transform="translate(120 0) scale(-1 1)">${g}</g>` : '');
     }
     return o + `<path d="${SIL}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/></svg>`;

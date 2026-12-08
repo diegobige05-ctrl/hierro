@@ -36,14 +36,14 @@ ${E.GROUPS.map(([gn, list]) => { const all = list.every(([id]) => items.includes
   }
 
   /* ---------- recuperación ---------- */
-  const recColor = r => r.h == null ? '#24543a' : r.pct < 0.5 ? '#ff4d3d' : r.pct < 0.85 ? '#f5c542' : '#2fbf6f';
+  const recColor = r => r.h == null ? '#24543a' : r.pct < 0.5 ? '#ff5d73' : r.pct < 0.85 ? '#f5c542' : '#2fbf6f';
   function recoveryCard(compact) {
     const R = M.recovery || {}; const list = Object.values(R);
     const colors = {}; for (const r of list) colors[r.id] = recColor(r);
     const tired = list.filter(r => r.h != null && r.pct < 0.85).sort((a, b) => a.pct - b.pct);
     const ready = list.filter(r => r.h == null || r.pct >= 0.85);
     return `<div class="card"><h2>Recuperación muscular<small>estimación</small></h2><div class="${compact ? 'bsm' : ''}">${bodyMap(colors)}</div>
-<div class="lg"><span><i style="background:#ff4d3d"></i>Cansado</span><span><i style="background:#f5c542"></i>Recuperando</span><span><i style="background:#2fbf6f"></i>Listo</span><span><i style="background:#24543a"></i>Sin entrenar 7 días</span></div>
+<div class="lg"><span><i style="background:#7c5cff"></i>Cansado</span><span><i style="background:#f5c542"></i>Recuperando</span><span><i style="background:#2fbf6f"></i>Listo</span><span><i style="background:#24543a"></i>Sin entrenar 7 días</span></div>
 ${tired.length ? `<div class="mini" style="margin-top:8px">${tired.slice(0, 6).map(r => `<button class="mrow" data-act="m" data-m="${r.id}"><span>${esc(r.name)} <span class="note">${nf(r.sets, 1)} series</span></span><span class="num" style="color:${recColor(r)}">${nf(r.pct * 100, 0)} %<span class="note" style="font-family:var(--fb);font-weight:500"> · ${nf(Math.ceil(r.left), 0)} h</span></span></button>`).join('')}</div>` : '<p class="note">Todo recuperado: buen momento para un entreno fuerte.</p>'}
 ${ready.length && tired.length ? `<p class="note">Listos: ${ready.map(r => esc(r.name)).join(', ')}.</p>` : ''}
 <p class="note">Horas desde el último entreno de cada músculo frente a lo que suele tardar en recuperarse según las series que hiciste (36–84 h). Orientativo: el sueño, la comida y la intensidad cambian mucho.</p></div>`;
@@ -83,7 +83,7 @@ ${small ? '' : '<div class="btns"><button class="btn" data-act="lempty">Entrenar
     const q = equipo();
     return `<h1 class="vt">Entrenar</h1>
 ${L ? liveBanner(L) : ''}${todayCard()}
-${!L ? `<div class="btns" style="margin:0 -8px 4px 0"><button class="btn wide" data-act="lempty">Empezar entreno vacío</button></div>` : ''}
+<div class="btns" style="margin:0 -8px 4px 0">${!L ? '<button class="btn grow" data-act="lempty">Empezar entreno vacío</button>' : ''}<button class="btn${L ? ' wide' : ''}" data-act="go" data-go="entrenos">Historial</button></div>
 <div class="card"><h2>Esta semana<small>${DOW.filter((_, i) => M.daily.has(G.addDays(mon, i))).length} de ${new Set(rs.flatMap(r => r.dias || [])).size || '—'} días</small></h2><div class="week">${week}</div></div>
 <div class="card"><h2>Mis rutinas<small>${rs.length}</small></h2>${rs.length ? rs.map(rCard).join('') : '<p class="note">Aún no tienes rutinas.</p>'}
 <div class="btns"><button class="btn" data-act="rnew">+ Nueva rutina</button><button class="btn" data-act="plan">${rs.some(r => r.plan) ? 'Regenerar plan' : 'Generar plan'}</button></div></div>
@@ -195,7 +195,7 @@ ${old ? `<p class="note">Se sustituyen las ${old} rutinas del plan anterior. Las
       return `${shown.map(x => `<button class="row pk" data-act="pk" data-k="${esc(x.key)}">${exThumb(x.key, x.name, x.en.cat === 'x' ? '#4f8dff' : x.en.cat === 'i' ? '#b07cff' : '#ff6b54')}<span class="grow"><span class="t">${esc(x.name)}</span><span class="s">${esc(x.en.prim.map(MN).join(', ') || (x.en.kind === 'd' ? 'Cardio' : '—'))} · ${esc(E.needText(x.en))}</span></span>${x.count ? `<span class="chip">${x.count}×</span>` : ''}</button>`).join('')}
 ${L.length > shown.length ? `<p class="note">${L.length - shown.length} más: afina la búsqueda.</p>` : ''}
 ${!L.length ? `<p class="empty">Nada${st.mine ? ' con tu material' : ''}.</p>` : ''}
-${st.q.trim() && !L.some(x => G.norm(x.name) === G.norm(st.q)) ? `<button class="row pk" data-act="pknew"><span class="pki" style="--c:#646a77">+</span><span class="grow"><span class="t">Crear «${esc(st.q.trim())}»</span><span class="s">Ejercicio propio: luego le asignas músculos y una descripción</span></span></button>` : ''}`;
+${st.q.trim() && !L.some(x => G.norm(x.name) === G.norm(st.q)) ? `<button class="row pk" data-act="pknew"><span class="pki" style="--c:#5d6683">+</span><span class="grow"><span class="t">Crear «${esc(st.q.trim())}»</span><span class="s">Ejercicio propio: luego le asignas músculos y una descripción</span></span></button>` : ''}`;
     };
     const Sh = openSheet(title || 'Ejercicios', () => `<div class="pkh"><input class="in" id="pkq" type="search" placeholder="Buscar: banca, remo, curl…" autocomplete="off" aria-label="Buscar ejercicio" value="${esc(st.q)}">
 <div class="chips pkg">${[['todos', 'Todos'], ...G.GROUPS.map(g => [g.id, g.n]), ['cardio', 'Cardio']].map(([v, l]) => `<button class="chip ${st.grp === v ? 'on' : ''}" data-act="pkg" data-v="${v}">${l}</button>`).join('')}</div>
@@ -219,7 +219,7 @@ ${st.q.trim() && !L.some(x => G.norm(x.name) === G.norm(st.q)) ? `<button class=
     opts = opts || {};
     const Sh = openSheet('Técnica', () => {
       const en = exEn(key); const g = GD.guideFor(en); const cx = customMap()[key];
-      const colors = {}; for (const m of en.sec) colors[m] = '#8a3b30'; for (const m of en.prim) colors[m] = '#ff5a44';
+      const colors = {}; for (const m of en.sec) colors[m] = '#8a3b30'; for (const m of en.prim) colors[m] = '#8b6cff';
       const items = myItems();
       const alts = G.CATALOG.filter(e => e.hevy !== en.hevy && e.prim[0] && e.prim[0] === en.prim[0] && (e.cat === en.cat) && E.available(e, items))
         .sort((a, b) => (GD.guideFor(b) === g) - (GD.guideFor(a) === g)).slice(0, 6);
@@ -234,7 +234,7 @@ ${g.errores.length ? `<h4>Errores típicos</h4><ul class="gl bad">${g.errores.ma
 ${cx && cx.desc ? `<h4>Tus notas</h4><p>${esc(cx.desc)}</p>` : ''}
 <p class="note">Guía general. Si notas dolor (no confundir con esfuerzo), para y consulta a un profesional.</p></div>
 ${figOf(key) && phOf(key) ? `<div class="card"><h2>Foto real<small>necesita conexión la primera vez</small></h2>${exPhoto(key)}</div>` : ''}
-${en.prim.length ? `<div class="card"><h2>Músculos</h2><div class="bsm">${bodyMap(colors)}</div><p class="note" style="text-align:center"><b style="color:#ff5a44">●</b> Principal: ${esc(en.prim.map(MN).join(', '))}${en.sec.length ? ` · <b style="color:#b0493c">●</b> Secundario: ${esc(en.sec.map(MN).join(', '))}` : ''}</p></div>` : ''}
+${en.prim.length ? `<div class="card"><h2>Músculos</h2><div class="bsm">${bodyMap(colors)}</div><p class="note" style="text-align:center"><b style="color:#8b6cff">●</b> Principal: ${esc(en.prim.map(MN).join(', '))}${en.sec.length ? ` · <b style="color:#b0493c">●</b> Secundario: ${esc(en.sec.map(MN).join(', '))}` : ''}</p></div>` : ''}
 <div class="card"><h2>Material</h2>${E.reqFor(en).length ? `<div class="eqmini">${E.reqFor(en).map(g => `<span>${ART.item(g[0])}<em>${esc(g.map(x => E.NAME[x]).join(' o '))}</em></span>`).join('')}</div>` : `<p style="margin:0">${esc(E.needText(en))}</p>`}<p class="note">${hasEquip(en) ? '<span class="ok">Lo tienes</span>' : '<span class="warn">No lo tienes marcado en tu material.</span> <button class="lnk" data-act="go" data-go="material">Cambiar material</button>'}</p></div>
 ${alts.length ? `<div class="card"><h2>Alternativas${items ? ' con tu material' : ''}</h2>${alts.map(a => `<button class="mrow" data-act="galt" data-k="${esc(a.hevy)}"><span>${esc(a.es)}<br><span class="note">${esc(E.needText(a))}</span></span><span>›</span></button>`).join('')}</div>` : ''}
 ${st ? `<div class="card"><h2>Tu historial</h2><div class="kpis">${kpi(st.best ? kg(st.best.e1) : '—', 'Mejor 1RM est.')}${kpi(st.count, 'Sesiones', `<span class="mute">última ${esc(ago(st.lastDay, M.today))}</span>`)}</div>${st.reco ? `<p class="note">Próxima vez: ${esc(st.reco.txt)}</p>` : ''}<button class="btn wide" data-act="x" data-k="${esc(key)}" style="margin-top:10px">Ver estadísticas y rango</button></div>` : ''}`;
@@ -457,8 +457,8 @@ ${st.tab === 'discos' ? `<label class="f">Tus discos</label><div class="chips">$
     const F = (w, s) => `${w} ${s}px Archivo, Inter, system-ui, sans-serif`;
     const bg = x.createLinearGradient(0, 0, 0, 1350); bg.addColorStop(0, '#15171c'); bg.addColorStop(1, '#07080a'); x.fillStyle = bg; x.fillRect(0, 0, 1080, 1350);
     const glow = x.createRadialGradient(540, 330, 40, 540, 330, 620); glow.addColorStop(0, U.alpha(o.color, 0.42)); glow.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = glow; x.fillRect(0, 0, 1080, 900);
-    x.textAlign = 'center'; x.fillStyle = '#f3f2ee'; x.font = F(800, 46); x.fillText('HIERRO', 540, 100);
-    x.fillStyle = '#9ca1ad'; x.font = F(500, 32); x.fillText(o.date || '', 540, 150);
+    x.textAlign = 'center'; x.fillStyle = '#eef1fb'; x.font = F(800, 46); x.fillText('HIERRO', 540, 100);
+    x.fillStyle = '#98a0b9'; x.font = F(500, 32); x.fillText(o.date || '', 540, 150);
     // blasón
     try {
       const [L, B, D] = o.metal; x.save(); x.translate(540 - 170, 190); x.scale(3.4, 3.4);
@@ -467,14 +467,14 @@ ${st.tab === 'discos' ? `<label class="f">Tus discos</label><div class="chips">$
       x.shadowColor = U.alpha(B, 0.7); x.shadowBlur = 30; x.fillStyle = gr; x.fill(p); x.shadowBlur = 0;
       x.lineWidth = 2.2; x.strokeStyle = 'rgba(255,255,255,.55)'; x.stroke(p); x.restore();
     } catch (e) { }
-    x.fillStyle = '#0b0c0f'; x.font = F(900, 150); x.fillText(o.num != null ? String(o.num) : '—', 540, 440);
+    x.fillStyle = '#0a0d18'; x.font = F(900, 150); x.fillText(o.num != null ? String(o.num) : '—', 540, 440);
     x.fillStyle = o.color; x.font = F(800, 84); x.fillText(o.title, 540, 620);
-    x.fillStyle = '#f3f2ee'; x.font = F(600, 40); x.fillText(o.sub || '', 540, 680);
+    x.fillStyle = '#eef1fb'; x.font = F(600, 40); x.fillText(o.sub || '', 540, 680);
     const st = o.stats || []; const w = 1000 / Math.max(1, st.length);
-    st.forEach((s, i) => { const cx = 40 + w * i + w / 2; x.fillStyle = '#f3f2ee'; x.font = F(800, 64); x.fillText(s[0], cx, 810); x.fillStyle = '#9ca1ad'; x.font = F(500, 30); x.fillText(s[1], cx, 855); });
+    st.forEach((s, i) => { const cx = 40 + w * i + w / 2; x.fillStyle = '#eef1fb'; x.font = F(800, 64); x.fillText(s[0], cx, 810); x.fillStyle = '#98a0b9'; x.font = F(500, 30); x.fillText(s[1], cx, 855); });
     x.textAlign = 'left'; let y = 960;
-    for (const l of (o.lines || []).slice(0, 5)) { x.fillStyle = l[2] || '#f3f2ee'; x.font = F(600, 36); x.fillText(l[0], 90, y); x.textAlign = 'right'; x.fillStyle = '#9ca1ad'; x.font = F(500, 34); x.fillText(l[1] || '', 990, y); x.textAlign = 'left'; y += 62; }
-    x.textAlign = 'center'; x.fillStyle = '#646a77'; x.font = F(500, 28); x.fillText('Rangos de fuerza de Campesino a Emperador', 540, 1300);
+    for (const l of (o.lines || []).slice(0, 5)) { x.fillStyle = l[2] || '#eef1fb'; x.font = F(600, 36); x.fillText(l[0], 90, y); x.textAlign = 'right'; x.fillStyle = '#98a0b9'; x.font = F(500, 34); x.fillText(l[1] || '', 990, y); x.textAlign = 'left'; y += 62; }
+    x.textAlign = 'center'; x.fillStyle = '#5d6683'; x.font = F(500, 28); x.fillText('Rangos de fuerza de Campesino a Emperador', 540, 1300);
     return c;
   }
   async function shareImage(o) {
@@ -489,9 +489,9 @@ ${st.tab === 'discos' ? `<label class="f">Tus discos</label><div class="chips">$
   function shareSession(id) {
     const w = M.wById.get(id); if (!w) return; const g = M.global;
     const by = new Map(); for (const p of w.prs) if (!by.has(p.key)) by.set(p.key, p.name);
-    shareImage({ color: g ? g.color : '#ff4d3d', metal: g ? U.metal(g.r) : ['#ffd1c9', '#ff4d3d', '#7a1b12'], num: g ? g.num : null, title: w.t || 'Entreno', sub: g ? g.label : 'Sin rango aún', date: dlong(w.day),
+    shareImage({ color: g ? g.color : '#7c5cff', metal: g ? U.metal(g.r) : ['#ddd6fe', '#7c5cff', '#2e1f7a'], num: g ? g.num : null, title: w.t || 'Entreno', sub: g ? g.label : 'Sin rango aún', date: dlong(w.day),
       stats: [[ton(w.vol), 'volumen'], [String(w.nSets), 'series'], [w.durMin ? w.durMin + ' min' : '—', 'duración'], [String(w.prCount || 0), 'récords']],
-      lines: w.exs.slice(0, 5).map(X => { const b = X.sets.filter(s => s.tp !== 'w').sort((a, c) => (c.e1 || 0) - (a.e1 || 0))[0]; return [X.en.es.length > 30 ? X.en.es.slice(0, 29) + '…' : X.en.es, b ? setTxt(X.en, b) : '', by.has(X.key) ? '#ffb3a8' : null]; }) });
+      lines: w.exs.slice(0, 5).map(X => { const b = X.sets.filter(s => s.tp !== 'w').sort((a, c) => (c.e1 || 0) - (a.e1 || 0))[0]; return [X.en.es.length > 30 ? X.en.es.slice(0, 29) + '…' : X.en.es, b ? setTxt(X.en, b) : '', by.has(X.key) ? '#c4b5fd' : null]; }) });
   }
   function shareRank() {
     const g = M.global; if (!g) return toast('Aún no tienes rango global.');
@@ -513,12 +513,15 @@ ${row('cuerpo', 'Cuerpo', 'Peso, medidas, % de grasa y fotos')}
 ${row('logros', 'Logros y misiones', `${M.achievements.filter(a => a.done).length} insignias · nivel ${M.level.lvl}`)}
 ${row('material', 'Mi material', q ? (q.lugar === 'custom' ? 'Personalizado' : esc(E.PRESETS[q.lugar].n)) : 'Sin configurar: elige dónde entrenas')}
 ${row('entrenar', 'Mis rutinas y plan', `${S.rt.size} rutinas`)}
+${row('dieta', 'Dieta', 'Tu plan de comidas y macros')}
+${row('amigos', 'Amigos', 'Tu código, solicitudes y clasificación')}
 ${row('', 'Calculadora de rango', 'Qué rango serías con un levantamiento', 'rcalc')}
 ${row('', 'Herramientas', 'Discos, calentamiento y 1RM', 'tools')}
 ${row('', 'Biblioteca de ejercicios', `${G.CATALOG.length} ejercicios con foto y técnica`, 'lib')}
 ${row('datos', 'Datos y ajustes', 'Importar, copias de seguridad y perfil')}</div>
 ${STANDALONE ? '' : installCard(true)}
-<p class="note" style="text-align:center;margin:18px 0 6px">Hierro · tus datos no salen de este dispositivo</p>`;
+${freeCard()}
+<p class="note" style="text-align:center;margin:18px 0 6px">Hierro · tus datos se guardan en este móvil; con tus amigos solo se comparte lo que activas en Amigos</p>`;
   }
 
   /* ---------- acciones ---------- */

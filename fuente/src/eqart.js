@@ -67,9 +67,9 @@
   };
   // El heraldo: casco de caballero con penacho (personaje propio)
   var HERALD = '<svg class="her" viewBox="0 -2 66 66" aria-hidden="true"><defs><linearGradient id="hgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f9"/><stop offset=".55" stop-color="#9aa3b0"/><stop offset="1" stop-color="#4c535e"/></linearGradient></defs>'
-    + '<path d="M33 12C36 3 52 0 62 9c-9-2-16 0-21 7z" fill="#ff4d3d"/><path d="M38 9c5-4 13-5 19-2" stroke="#ffb3a8" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    + '<path d="M33 12C36 3 52 0 62 9c-9-2-16 0-21 7z" fill="#7c5cff"/><path d="M38 9c5-4 13-5 19-2" stroke="#c4b5fd" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
     + '<path d="M32 8c-11 0-19 8-19 20v18c0 7 5 11 11 13h16c6-2 11-6 11-13V28C51 16 43 8 32 8z" fill="url(#hgS)" stroke="#20242c" stroke-width="1.5"/>'
-    + '<path d="M32 9v49" stroke="rgba(255,255,255,.35)" stroke-width="2"/><rect x="17" y="29" width="30" height="6" rx="3" fill="#0b0c0f"/>'
+    + '<path d="M32 9v49" stroke="rgba(255,255,255,.35)" stroke-width="2"/><rect x="17" y="29" width="30" height="6" rx="3" fill="#0a0d18"/>'
     + '<circle cx="25" cy="32" r="2" fill="#ff8a7a"/><circle cx="39" cy="32" r="2" fill="#ff8a7a"/>'
     + '<path d="M22 43h2M22 47h2M40 43h2M40 47h2" stroke="#2b3038" stroke-width="2" stroke-linecap="round"/></svg>';
   function svg(inner, cls, vb) { return '<svg class="eqa' + (cls ? ' ' + cls : '') + '" viewBox="' + (vb || '0 0 64 64') + '" aria-hidden="true">' + inner + '</svg>'; }

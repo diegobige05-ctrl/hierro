@@ -100,10 +100,10 @@ try:
         # rangos y recuperación
         pg.click('[data-tab=fuerza]'); pg.wait_for_timeout(400); pg.screenshot(path=OUT + '/20_rangos.png')
         pg.locator('[data-act=go][data-go=musculos]').click(); pg.wait_for_timeout(300); pg.locator('[data-act=seg][data-v=recup]').click(); pg.wait_for_timeout(300); pg.screenshot(path=OUT + '/21_recup.png')
-        pg.click('[data-tab=perfil]'); pg.wait_for_timeout(400); full(pg, '22_perfil', 'main')
+        pg.click('#btnMe'); pg.wait_for_timeout(400); full(pg, '22_perfil', 'main')
         pg.evaluate("location.hash='#logros'"); pg.wait_for_timeout(300); pg.screenshot(path=OUT + '/23_logros.png')
         # biblioteca
-        pg.click('[data-tab=perfil]'); pg.wait_for_timeout(300); pg.locator('main [data-act=lib]').click(); pg.wait_for_timeout(400)
+        pg.click('#btnMe'); pg.wait_for_timeout(300); pg.locator('main [data-act=lib]').click(); pg.wait_for_timeout(400)
         pg.locator('.sheet [data-act=pkg][data-v=piernas]').click(); pg.wait_for_timeout(300); pg.screenshot(path=OUT + '/24_biblioteca.png')
         pg.fill('#pkq', 'Mi ejercicio raro'); pg.wait_for_timeout(250); pg.locator('.sheet [data-act=pknew]').click(); pg.wait_for_timeout(500)
         print('custom editor open', pg.locator('#xdesc').count()); esc(pg)

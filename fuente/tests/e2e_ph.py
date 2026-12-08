@@ -33,7 +33,7 @@ try:
         pg.click('.sheet [data-act=impgo]'); pg.wait_for_timeout(600)
         for _ in range(4): pg.keyboard.press('Escape'); pg.wait_for_timeout(80)
         # biblioteca con fotos
-        pg.click('[data-tab=perfil]'); pg.wait_for_timeout(300); pg.locator('main [data-act=lib]').click(); pg.wait_for_timeout(2500)
+        pg.click('#btnMe'); pg.wait_for_timeout(300); pg.locator('main [data-act=lib]').click(); pg.wait_for_timeout(2500)
         pg.screenshot(path=OUT + '/01_biblioteca.png')
         pg.fill('#pkq', 'press banca'); pg.wait_for_timeout(300); pg.locator('.sheet .pk').first.click(); pg.wait_for_timeout(3000)
         pg.screenshot(path=OUT + '/02_guia.png')
@@ -42,8 +42,8 @@ try:
         # calculadora
         pg.click('[data-tab=fuerza]'); pg.wait_for_timeout(400); pg.screenshot(path=OUT + '/03_rangos.png')
         pg.locator('main [data-act=rcalc]').first.click(); pg.wait_for_timeout(300)
-        pg.fill('#rcw', '80'); pg.fill('#rcr', '5'); pg.wait_for_timeout(300); full(pg, '04_calc')
-        pg.select_option('#rcx', 'Pull Up'); pg.wait_for_timeout(300); pg.fill('#rcw', '10'); pg.fill('#rcr', '6'); pg.wait_for_timeout(300); full(pg, '05_calc_dominadas')
+        pg.fill('#rc_w', '80'); pg.fill('#rc_r', '5'); pg.wait_for_timeout(300); full(pg, '04_calc')
+        pg.click('.sheet [data-act=rcex][data-k="Pull Up"]'); pg.wait_for_timeout(300); pg.fill('#rc_w', '10'); pg.fill('#rc_r', '6'); pg.wait_for_timeout(300); full(pg, '05_calc_dominadas')
         pg.locator('.sheet [data-act=seg][data-v=global]').click(); pg.wait_for_timeout(300)
         vals = {'pecho': ('80', '5'), 'espalda': ('70', '8'), 'hombros': ('45', '6'), 'brazos': ('35', '8'), 'piernas': ('100', '5')}
         for g, (w, r) in vals.items():

@@ -22,11 +22,11 @@
   const say = (txt) => `<div class="obsay">${ART.herald}<div class="bub">${txt}</div></div>`;
   const OBS = {
     hola: () => ({ top: false, html: `<div class="parade">${[0, 2, 4, 6, 8, 9].map((t, i) => `<span style="-webkit-animation-delay:${(i * 0.09).toFixed(2)}s;animation-delay:${(i * 0.09).toFixed(2)}s">${medal(G.rankAt(t), [46, 52, 60, 68, 80, 100][i], { shine: i === 5 })}</span>`).join('')}</div>
-<p class="obk">Hierro · gimnasio</p><h1 class="obt big">Forja tu fuerza</h1>
+<p class="obk">Hierro · gimnasio <span class="frb">Gratis por ahora</span></p><h1 class="obt big">Forja tu fuerza</h1>
 <p class="obsub">Diez rangos, de <b>Campesino</b> a <b>Emperador</b>. Registra tus entrenos, bate récords y mira cómo subes de rango.</p>
 <div class="obfeat"><div><i style="--c:#f5c542">♛</i><span><b>Rangos de verdad</b>por ejercicio, músculo y global, con estándares públicos de fuerza</span></div>
-<div><i style="--c:#ff5a44">▶</i><span><b>Rutinas y entreno en directo</b>con descansos, sugerencias de peso y la técnica de cada ejercicio</span></div>
-<div><i style="--c:#47d98a">✓</i><span><b>Tus datos, en tu móvil</b>sin cuentas ni anuncios; con copia de seguridad cuando quieras</span></div></div>`, next: 'Empezar', extra: '<button class="lnk obl" data-act="restore">¿Vienes de otro móvil? Importar copia</button>' }),
+<div><i style="--c:#8b6cff">▶</i><span><b>Rutinas y entreno en directo</b>con descansos, sugerencias de peso y la técnica de cada ejercicio</span></div>
+<div><i style="--c:#47d98a">✓</i><span><b>Dieta y amigos</b>tu plan de comidas con anillos de macros, y clasificación de rangos con tus amigos</span></div></div>`, next: 'Empezar', extra: '<button class="lnk obl" data-act="restore">¿Vienes de otro móvil? Importar copia</button>' }),
     nombre: d => ({ say: '¡Bienvenido al castillo! Soy tu heraldo y te acompañaré en el camino. Primero, lo importante:', title: '¿Cómo te llamas?', html: `<input class="in obin" id="obName" data-ob="nombre" maxlength="40" autocomplete="given-name" autocapitalize="words" placeholder="Tu nombre" value="${esc(d.nombre)}" enterkeyhint="next">` }),
     sexo: d => ({ say: `Encantado, <b>${esc(d.nombre)}</b>. Los estándares de fuerza no son iguales para hombres y mujeres.`, title: '¿Eres hombre o mujer?', html: `<div class="osx">${[['h', 'Hombre'], ['m', 'Mujer']].map(([v, l]) => `<button class="ocard${d.sexo === v ? ' on' : ''}" data-act="oset" data-k="sexo" data-v="${v}">${ART.sex(v)}<b>${l}</b><i class="ck">${CHK}</i></button>`).join('')}</div>` }),
     edad: d => ({ say: 'La edad ajusta tus puntos: no compites igual con 16 años que con 50.', title: '¿Cuántos años tienes?', html: wheel('edad', 13, 90, 1, d.edad, 'años') }),
@@ -113,12 +113,12 @@ ${S1.top === false ? '<div class="obtop"></div>' : `<div class="obtop"><button c
     } catch (e) { return toast(failMsg(e)); }
     let plan = null; if (d.plan && !S.rt.size) { try { plan = savePlan({ goal: d.objetivo, days: d.dias, split: 'auto', level: nivel }, true); } catch (e) { } }
     V.ob = null; celebrate();
-    location.hash = plan ? '#entrenar' : '#inicio'; window.scrollTo(0, 0);
+    location.hash = SO.invite ? '#amigos' : plan ? '#entrenar' : '#inicio'; window.scrollTo(0, 0);
     toast(plan ? `¡Bienvenido, ${nombre}! Te he preparado ${plan.routines.length} rutinas` : `¡Bienvenido, ${nombre}!`, 4000);
   }
   function celebrate() {
     const o = $('#overlay'); const el = document.createElement('div'); el.className = 'cfx'; el.setAttribute('aria-hidden', 'true');
-    const C = ['#ff4d3d', '#f5c542', '#4f8dff', '#47d98a', '#b07cff', '#fff4bf'];
+    const C = ['#7c5cff', '#f5c542', '#4f8dff', '#47d98a', '#b07cff', '#fff4bf'];
     el.innerHTML = Array.from({ length: 48 }, (_, i) => `<i style="left:${(i * 37 + 7) % 100}%;background:${C[i % 6]};-webkit-animation-delay:${((i % 9) * 0.07).toFixed(2)}s;animation-delay:${((i % 9) * 0.07).toFixed(2)}s;-webkit-animation-duration:${(1.9 + (i % 5) * 0.35).toFixed(2)}s;animation-duration:${(1.9 + (i % 5) * 0.35).toFixed(2)}s"></i>`).join('');
     o.appendChild(el); setTimeout(() => el.remove(), 4200);
   }
