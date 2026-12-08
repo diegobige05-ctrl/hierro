@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Hierro: rangos de fuerza, récords y progreso del gimnasio. Tus datos se quedan en tu móvil.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hierro">
+<meta name="format-detection" content="telephone=no">
+<title>Hierro · Gym</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+{{FONTS}}
+{{CSS}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="7" height="24" rx="2.5" fill="#ff4d3d"/><rect x="11" y="7" width="6" height="18" rx="2.2" fill="#4f8dff"/><rect x="19" y="10" width="5" height="12" rx="2" fill="#f5c542"/><rect x="24" y="14.5" width="7" height="3" rx="1.5" fill="#f3f2ee"/></svg>Hierro</div>
+  <button class="ib" id="btnAdd" aria-label="Añadir entreno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="ib" id="btnData" aria-label="Datos y ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<main id="view" aria-live="polite"><h1 class="vt">Cargando…</h1><noscript><p>Hierro necesita JavaScript activado.</p></noscript></main>
+<nav class="tabs" aria-label="Secciones">
+  <button class="tab" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 L20 5 C20 14 17.5 18.5 12 21.5 C6.5 18.5 4 14 4 5 Z"/><path d="M12 8.5l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="currentColor" stroke="none"/></svg>Inicio</button>
+  <button class="tab" data-tab="entrenos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Historial</button>
+  <button class="tab go" data-tab="entrenar" aria-label="Entrenar"><span class="gob"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="11" width="22" height="2" rx="1"/><rect x="3.2" y="7" width="3.6" height="10" rx="1.4"/><rect x="17.2" y="7" width="3.6" height="10" rx="1.4"/><rect x="7.4" y="9" width="2.4" height="6" rx="1"/><rect x="14.2" y="9" width="2.4" height="6" rx="1"/></svg></span>Entrenar</button>
+  <button class="tab" data-tab="fuerza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 6.5 8l4 4L12 5l1.5 7 4-4L20 18z"/><path d="M4 21h16"/></svg>Rangos</button>
+  <button class="tab" data-tab="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
+</nav>
+<div id="sheets"></div>
+<div id="overlay"></div>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

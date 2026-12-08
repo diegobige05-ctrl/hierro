@@ -1,0 +1,15 @@
+globalThis.window = globalThis;
+require(__dirname+'/../src/catalog.js'); require(__dirname+'/../src/calc.js');
+const G = window.GYM;
+const L = G.levels(G.resolve('Bench Press (Barbell)', {}), 73, 'h');
+console.log('bench L', L.map(x => x.toFixed(1)).join(' '));
+for (let t = 0; t < 10; t++) console.log(G.rankAt(t).label.padEnd(24), (G.loadForScore(G.RANK_MIN[t], L) / 1.02).toFixed(1) + ' kg banca');
+const Ls = G.levels(G.resolve('Squat (Barbell)', {}), 73, 'h');
+console.log('Emperador sentadilla', (G.loadForScore(900, Ls) / 1.02).toFixed(1), 'peso muerto', (G.loadForScore(900, G.levels(G.resolve('Deadlift (Barbell)', {}), 73, 'h')) / 1.02).toFixed(1));
+console.log(JSON.stringify(G.rankOf(467)));
+const fs = require('fs');
+const { workouts } = G.parseHevy(fs.readFileSync(__dirname+'/hevy_sample.csv', 'utf8'));
+const M = G.analyze({ workouts, bw: [{ fecha: '2026-10-05', kg: 73 }], measures: [], photos: [], custom: {}, profile: { nombre: 'D', sexo: 'h', edad: 21, altura: 182 } }, new Date(2026, 11, 7, 15));
+console.log('global', M.global.label, M.global.score.toFixed(0), M.global.nextLabel);
+console.log('muscle pecho', M.muscles.pecho.rank.label, JSON.stringify(M.muscles.pecho.need && { n: M.muscles.pecho.need.name, o: M.muscles.pecho.need.opts.slice(0, 3) }));
+console.log('ach', M.achievements.filter(a => a.done).map(a => a.id).join(','));
